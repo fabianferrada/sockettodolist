@@ -70,7 +70,16 @@ class ClientHandler implements Runnable {
 				command = new String(b);
 				
 				if (command.equals("ADD ")) {
-					byte[] description = new byte[256];
+					byte[] length = new byte[4];
+					is.read(length);
+					
+					Integer l1 = AuxMethods.byteToInteger(length[0]) << 24;
+					Integer l2 = AuxMethods.byteToInteger(length[1]) << 16;
+					Integer l3 = AuxMethods.byteToInteger(length[2]) << 8;
+					Integer l4 = AuxMethods.byteToInteger(length[3]);
+					
+					byte[] description = new byte[l1 + l2 + l3 + l4];
+					is.read(description);
 
 					System.out.println("Adding new task: " + new String(description));
 

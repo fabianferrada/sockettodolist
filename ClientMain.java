@@ -29,13 +29,35 @@ public class ClientMain {
 					byte[] length = new byte[4];
 					is.read(length);
 					
-					byte[] buff = new byte[
-						length[0] << 24 + length[1] << 16 + length[2] << 8 + length[3]
-					];
+					Integer l1 = AuxMethods.byteToInteger(length[0]) << 24;
+					Integer l2 = AuxMethods.byteToInteger(length[1]) << 16;
+					Integer l3 = AuxMethods.byteToInteger(length[2]) << 8;
+					Integer l4 = AuxMethods.byteToInteger(length[3]);
+					
+					byte[] buff = new byte[l1 + l2 + l3 + l4];
 					is.read(buff);
 					
 					System.out.println("Tasks:" + new String(buff));
-				} else if (!command.equals("EXIT")) {
+				} else if (command.substring(0, 4).equals("ADD ")) {
+					os.write(command.substring(0, 4).getBytes());
+					
+					Integer length3 = command.substring(4).length() >> 24;
+					Integer length2 = command.substring(4).length() >> 16;
+					Integer length1 = command.substring(4).length() >> 8;
+					Integer length0 = command.substring(4).length();
+					
+					byte[] length = {
+						length3.byteValue(),
+						length2.byteValue(),
+						length1.byteValue(),
+						length0.byteValue()
+					};
+					
+					os.write(length);
+					
+					os.write(command.substring(4).getBytes());
+				}
+				else if (!command.equals("EXIT")) {
 					System.out.println("Invalid command!");
 				}
 			} while (!command.equals("EXIT"));
